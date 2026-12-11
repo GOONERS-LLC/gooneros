@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Nova OS Settings: the one settings app, laid out like Windows Settings.
 
-The home page is a list of categories (System, Bluetooth & devices, Network & internet,
-Personalisation, Apps, Accounts, Time & language, Gaming, Accessibility, Privacy & security).
-Enter opens one; Back, Alt+Left or Backspace returns to the list, on the category you came from.
+A category list on the left, the chosen category's settings on the right, as in Windows 11.
+Up and Down move through the categories and show each one at once; Linda reads its name.
+Tab (or Enter) moves into the settings on the right; Shift+Tab from the first setting, Escape or
+Alt+Left goes back to the list, on the same category.
 Every control has the name Linda reads. Moved from Nova OS (GNOME) to MATE: the switches change
 MATE's own settings, and the buttons open MATE's settings windows.
 
@@ -190,16 +191,13 @@ class Page(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.title = title
         self.first = None
-        self.set_border_width(20)
-        top = Gtk.Box(spacing=12)
-        back = name(Gtk.Button.new_from_icon_name("go-previous-symbolic", Gtk.IconSize.BUTTON), "Back")
-        back.set_tooltip_text("Back (Alt+Left)")
-        back.connect("clicked", lambda _b: window.go_home())
-        top.pack_start(back, False, False, 0)
+        self.set_border_width(28)
         heading = Gtk.Label(xalign=0)
-        heading.set_markup(f"<big><b>{GLib.markup_escape_text(title)}</b></big>")
-        top.pack_start(heading, True, True, 0)
-        self.pack_start(top, False, False, 0)
+        heading.set_markup(f"<span size='xx-large' weight='bold'>{GLib.markup_escape_text(title)}</span>")
+        accessible = heading.get_accessible()
+        if accessible is not None:
+            accessible.set_role(Atk.Role.HEADING)
+        self.pack_start(heading, False, False, 0)
         # Controls go into the page until the first section, then into that section's group.
         self.target = self
         # Intros are no longer shown: Linda read them out in full on every page.
@@ -317,51 +315,105 @@ class Settings(Gtk.Window):
                "deck": "streamdeck", "stream-deck": "streamdeck", "touchpad": "streamdeck",
                "trackpad": "streamdeck", "gestures": "streamdeck", "search": "nova"}
 
+    ICONS = {
+        "system": "computer", "devices": "bluetooth", "streamdeck": "input-touchpad",
+        "network": "network-wireless", "personalisation": "preferences-desktop-wallpaper",
+        "apps": "applications-other", "nova": "starred", "accounts": "avatar-default",
+        "time": "preferences-system-time", "gaming": "applications-games",
+        "accessibility": "preferences-desktop-accessibility", "privacy": "security-high",
+    }
+    # Windows 11 look: rounded rows, the chosen one tinted with a bar of the accent colour on its left.
+    CSS = b"""
+    .nova-sidebar { padding: 12px 8px; }
+    .nova-sidebar list, .nova-sidebar row { background: transparent; }
+    .nova-sidebar row { border-radius: 6px; padding: 9px 12px; margin: 1px 0; }
+    .nova-sidebar row:hover { background-color: alpha(@theme_fg_color, 0.06); }
+    .nova-sidebar row:selected { background-color: alpha(@theme_selected_bg_color, 0.30);
+                                 color: @theme_fg_color; box-shadow: inset 3px 0 @theme_selected_bg_color; }
+    .nova-app-title { padding: 4px 12px 12px 12px; }
+    """
+
     def __init__(self, start=""):
         super().__init__(title="Settings")
-        self.set_default_size(820, 600)
+        self.set_default_size(1020, 680)
         self.set_icon_name("preferences-system")
         self.current = None
         self.pages = {}
-        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.NONE)
-        self.add(self.stack)
-        self.stack.add_named(self.home_page(), "home")
+        self.pending = 0
+        css = Gtk.CssProvider()
+        css.load_from_data(self.CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css,
+                                                 Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        body = Gtk.Box()
+        body.pack_start(self.sidebar(), False, False, 0)
+        body.pack_start(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL), False, False, 0)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.NONE, hexpand=True)
+        body.pack_start(self.stack, True, True, 0)
+        self.add(body)
         self.connect("key-press-event", self.on_key)
         start = self.ALIASES.get(start, start)
-        if start in {key for key, _t, _d in self.CATEGORIES}:
-            GLib.idle_add(self.open_category, start)
+        keys = [key for key, _t, _d in self.CATEGORIES]
+        chosen = start if start in keys else keys[0]
+        self.listbox.select_row(self.row_for(chosen))
+        self.show_category(chosen)
+        # Opened on a category (nova-settings network): straight into its settings. Otherwise the list.
+        GLib.idle_add(self.focus_panel if start in keys else self.focus_sidebar)
 
-    # Home: the list of categories, as Windows Settings shows it.
-    def home_page(self):
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        box.set_border_width(20)
+    # The category list on the left, as Windows 11 Settings shows it.
+    def sidebar(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        box.set_size_request(280, -1)
+        box.get_style_context().add_class("nova-sidebar")
         heading = Gtk.Label(xalign=0)
-        heading.set_markup("<big><b>Settings</b></big>")
+        heading.set_markup("<span size='x-large' weight='bold'>Settings</span>")
+        heading.get_style_context().add_class("nova-app-title")
         box.pack_start(heading, False, False, 0)
         self.listbox = name(Gtk.ListBox(), "Settings categories")
-        self.listbox.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        # BROWSE: Up and Down move the selection itself, so the page on the right follows the arrows.
+        self.listbox.set_selection_mode(Gtk.SelectionMode.BROWSE)
         for key, title, description in self.CATEGORIES:
             row = Gtk.ListBoxRow()
             row.key = key
-            inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            inner.set_border_width(8)
-            heading_label = Gtk.Label(xalign=0)
-            heading_label.set_markup(f"<b>{GLib.markup_escape_text(title)}</b>")
-            inner.pack_start(heading_label, False, False, 0)
+            inner = Gtk.Box(spacing=14)
+            icon = Gtk.Image.new_from_icon_name(self.ICONS.get(key, "preferences-system"), Gtk.IconSize.LARGE_TOOLBAR)
+            inner.pack_start(icon, False, False, 0)
+            inner.pack_start(Gtk.Label(label=title, xalign=0), True, True, 0)
             row.add(inner)
             name(row, title)
+            describe(row, description)
             row.set_tooltip_text(description)
             self.listbox.add(row)
-        self.listbox.connect("row-activated", lambda _l, row: self.open_category(row.key))
-        scroller = Gtk.ScrolledWindow(vexpand=True)
+        self.listbox.connect("row-selected", self.on_row_selected)
+        self.listbox.connect("row-activated", lambda _l, row: self.focus_panel())
+        scroller = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         scroller.add(self.listbox)
         box.pack_start(scroller, True, True, 0)
         return box
 
-    def open_category(self, key):
+    def row_for(self, key):
+        for row in self.listbox.get_children():
+            if getattr(row, "key", None) == key:
+                return row
+        return None
+
+    def on_row_selected(self, _listbox, row):
+        """The page follows the selection 120 ms later, so holding Down does not build every page
+        on the way (some pages ask the system for their values when first shown)."""
+        if row is None:
+            return
+        if self.pending:
+            GLib.source_remove(self.pending)
+
+        def show():
+            self.pending = 0
+            self.show_category(row.key)
+            return False
+        self.pending = GLib.timeout_add(120, show)
+
+    def show_category(self, key):
         if key not in self.pages:
             page = getattr(self, f"page_{key}")()
-            scroller = Gtk.ScrolledWindow(vexpand=True)
+            scroller = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
             scroller.add(page)
             scroller.show_all()
             self.stack.add_named(scroller, key)
@@ -370,29 +422,61 @@ class Settings(Gtk.Window):
         self.stack.set_visible_child_name(key)
         self.set_title(f"Settings - {page.title}")
         self.current = key
-        threading.Thread(target=say, args=(page.title,), daemon=True).start()
-        if page.first is not None:
-            GLib.timeout_add(150, lambda: (page.first.grab_focus(), False)[1])
         return False
 
-    def go_home(self):
-        key = self.current
-        self.stack.set_visible_child_name("home")
-        self.set_title("Settings")
-        self.current = None
-        for row in self.listbox.get_children():
-            if getattr(row, "key", None) == key:
-                self.listbox.select_row(row)
-                row.grab_focus()
-                break
+    def open_category(self, key):
+        """Chooses a category in the list and moves into its settings."""
+        row = self.row_for(key)
+        if row is not None:
+            self.listbox.select_row(row)
+        self.show_category(key)
+        self.focus_panel()
+        return False
+
+    def focus_panel(self):
+        # A page still waiting on its 120 ms pause is shown now, so Tab never lands on the old one.
+        if self.pending:
+            GLib.source_remove(self.pending)
+            self.pending = 0
+            row = self.listbox.get_selected_row()
+            if row is not None:
+                self.show_category(row.key)
+        page = self.pages.get(self.current)
+        if page is None:
+            return False
+        if page.first is not None:
+            page.first.grab_focus()
+        else:
+            page.child_focus(Gtk.DirectionType.TAB_FORWARD)
+        return False
+
+    def focus_sidebar(self):
+        row = self.row_for(self.current) or self.listbox.get_row_at_index(0)
+        if row is not None:
+            self.listbox.select_row(row)
+            row.grab_focus()
+        return False
+
+    def in_sidebar(self):
+        widget = self.get_focus()
+        return widget is not None and (widget is self.listbox or widget.is_ancestor(self.listbox))
 
     def on_key(self, _w, event):
-        if self.current is None:
-            return False
         alt = event.state & Gdk.ModifierType.MOD1_MASK
-        if (event.keyval == Gdk.KEY_Left and alt) or (
-                event.keyval == Gdk.KEY_BackSpace and not isinstance(self.get_focus(), Gtk.Editable)):
-            self.go_home()
+        ctrl = event.state & Gdk.ModifierType.CONTROL_MASK
+        key = event.keyval
+        if self.in_sidebar():
+            # Tab goes to the settings on the right (GTK would stop on the scroll bar first).
+            if key == Gdk.KEY_Tab and not ctrl:
+                self.focus_panel()
+                return True
+            return False
+        if key == Gdk.KEY_Escape or (key == Gdk.KEY_Left and alt):
+            self.focus_sidebar()
+            return True
+        page = self.pages.get(self.current)
+        if key == Gdk.KEY_ISO_Left_Tab and page is not None and self.get_focus() is page.first:
+            self.focus_sidebar()
             return True
         return False
 
@@ -1059,7 +1143,6 @@ class Settings(Gtk.Window):
     def reopen_page(self, key, message):
         old = self.stack.get_child_by_name(key)
         self.pages.pop(key, None)
-        self.stack.set_visible_child_name("home")
         if old is not None:
             old.destroy()
         self.open_category(key)
