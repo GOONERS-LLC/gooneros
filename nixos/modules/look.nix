@@ -71,6 +71,7 @@ let
   dockApps = lib.filter (a: a != null) [
     (if has "chrome" then "google-chrome.desktop" else null)
     "caja-browser.desktop"
+    "mate-terminal.desktop"
     (if has "spotify" then "spotify.desktop" else null)
     (if has "discord" then "discord.desktop" else null)
     (if has "nova" then "nova.desktop" else null)
@@ -194,7 +195,9 @@ in
   fonts.enableDefaultPackages = false;
   fonts.packages = [ pkgs.ubuntu-classic pkgs.dejavu_fonts pkgs.liberation_ttf pkgs.noto-fonts-color-emoji ];
   # Wi-Fi in the top bar's status icons.
-  programs.nm-applet.enable = true;
+  # As a classic status icon: MATE's notification area may not show nm-applet's "indicator" mode
+  # (the NixOS default), which left no Wi-Fi icon at all.
+  programs.nm-applet = { enable = true; indicator = false; };
 
   programs.dconf.profiles.user.databases = [
     {
