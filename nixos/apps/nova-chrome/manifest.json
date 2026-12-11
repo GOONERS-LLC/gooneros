@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Nova",
+  "version": "2.0.0",
+  "description": "Ask Nova, Nova OS's assistant, about any page or selection. Read text through Linda.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlUyglxO7LTpx45a9hTY37HHf3cQCcu38u0brUcorCVMtBI3f1EARdUBAQ7BE+bX88eWI+sHXRFbrlN7bVYc+oaujS4scBbLrnDncr5oAqhRx2i3+oHXnsndb6dwEDPKttYwNEgmWNp18P0VhwZO6sbPzRxfiay5Behlh4k+Dhr/ypOiSDRGF27JVDPbW9B7cGKCR8tcMR0sF1oKZJl3hnwnyxA9UfKDJWP0y5u6ipoTXpD4wvVZH5EuFMtcUcwVNeUojR9awqwSR/s3vqJqE2nGiRJtebTPdeQob8/W+QbJkcM1lA1pWjLCXDrybwoYTZZ1YwzH7pn1XerHTIcXxqwIDAQAB",
+  "permissions": ["activeTab", "contextMenus", "scripting", "notifications"],
+  "host_permissions": ["http://127.0.0.1:8765/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Ask Nova", "default_popup": "popup.html" },
+  "commands": {
+    "nova-talk": {
+      "suggested_key": { "default": "Ctrl+Shift+G" },
+      "description": "Talk to Nova"
+    },
+    "nova-send-selection": {
+      "suggested_key": { "default": "Ctrl+Shift+Space" },
+      "description": "Ask Nova about the selected text"
+    },
+    "nova-summarize": {
+      "description": "Summarise this page with Nova"
+    },
+    "nova-read": {
+      "description": "Read the selected text, or the page, through Linda"
+    }
+  }
+}

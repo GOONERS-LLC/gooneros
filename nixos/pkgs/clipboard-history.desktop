@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Clipboard History
+GenericName=Clipboard Manager
+Comment=Native clipboard history with search, pinning, and encryption
+Exec=clipboard-history
+Icon=clipboard-history
+Terminal=false
+Type=Application
+Categories=Utility;System;
+Keywords=clipboard;copy;paste;history;
+StartupNotify=true

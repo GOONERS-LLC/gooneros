@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Nova OS
+Description=Boot screen: the G with a breathing halo, a circling light and a progress bar
+ModuleName=script
+
+[script]
+ImageDir=@out@/share/plymouth/themes/nova-os
+ScriptFile=@out@/share/plymouth/themes/nova-os/nova-os.script

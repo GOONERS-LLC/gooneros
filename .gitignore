@@ -1,0 +1,9 @@
+*.iso
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv*/
+*.sec
+report_key
+nixos/secrets/
+nixos/machine.nix

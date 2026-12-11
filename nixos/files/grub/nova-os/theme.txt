@@ -1,0 +1,28 @@
+# Nova OS boot menu for the laptop's 1920x1200 panel (pictures drawn at 4K, saved at half size). Pictures: tools/make-grub-theme.py.
+# Fonts: built in modules/look.nix. The arrows, key caps and brand are in background.png.
+# One entry fills the screen: Up and Down switch it, and its icon and name change with it.
+# No countdown is shown; the menu still starts Nova OS after the timeout.
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "stretch"
+desktop-color: "#06060b"
+terminal-font: "DejaVu Sans Regular 30"
+
++ boot_menu {
+  left = 4.167%
+  top = 21.667%
+  width = 91.667%
+  height = 670
+  item_font = "DejaVu Sans Bold 130"
+  item_color = "#ffffff"
+  selected_item_font = "DejaVu Sans Bold 130"
+  selected_item_color = "#ffffff"
+  icon_width = 500
+  icon_height = 500
+  item_icon_space = 40
+  item_height = 650
+  item_padding = 45
+  item_spacing = 0
+  selected_item_pixmap_style = "select_*.png"
+  scrollbar = false
+}

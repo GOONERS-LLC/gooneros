@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Soundboard
+Comment=Clips that play to your speakers and into your microphone
+Exec=/opt/goon-audio/goon-soundboard
+Icon=audio-x-generic
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=soundboard;clips;sounds;meme;discord;call;game;microphone;
+StartupNotify=true
+StartupWMClass=goon-soundboard

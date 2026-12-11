@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Nova Dictation
+GenericName=Dictation
+Comment=Offline voice dictation - hold the hotkey, speak, release to type
+Exec=goontation
+Icon=goontation
+Terminal=false
+Categories=Utility;Accessibility;AudioVideo;
+Keywords=dictation;voice;speech;whisper;transcription;speech-to-text;
+StartupNotify=true
+StartupWMClass=Goontation

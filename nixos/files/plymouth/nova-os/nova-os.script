@@ -1,0 +1,199 @@
+// Nova OS boot splash. Pictures: tools/make-plymouth-theme.py, which also draws a preview of
+// this animation with the same numbers.
+//
+// The Nova OS G on the boot menu's star background, with 12 stars that twinkle. The G and a violet
+// halo behind it slowly go light and dark, an arc of light circles it, "Nova OS" sits under it with what is happening (Starting,
+// Shutting down, Restarting, Updating), and a violet-to-blue bar shows progress.
+//
+// The screen changes size during boot (the firmware's screen first, then the graphics driver's
+// full resolution), so everything is laid out again whenever the size changes. All sizes come
+// from the screen's height, so the splash looks the same at 1200 and at 2400 pixels.
+
+Window.SetBackgroundTopColor(0.024, 0.024, 0.043);
+Window.SetBackgroundBottomColor(0.024, 0.024, 0.043);
+
+bg.image = Image("background.png");
+bg.sprite = Sprite();
+bg.sprite.SetZ(-100);
+
+halo.image = Image("halo.png");
+halo.sprite = Sprite();
+halo.sprite.SetZ(1);
+
+ring.image = Image("ring.png");
+ring.sprite = Sprite();
+ring.sprite.SetZ(2);
+
+comet.image = Image("comet.png");
+comet.sprite = Sprite();
+comet.sprite.SetZ(3);
+
+dot.image = Image("dot.png");
+knob.sprite = Sprite();
+knob.sprite.SetZ(12);
+
+// Twinkling stars: x, y as fractions of the screen, speed, phase (the same list as the preview).
+star.image = Image("star.png");
+sx[0] = 0.08; sx[1] = 0.17; sx[2] = 0.27; sx[3] = 0.12; sx[4] = 0.86; sx[5] = 0.92; sx[6] = 0.78; sx[7] = 0.70; sx[8] = 0.05; sx[9] = 0.95; sx[10] = 0.33; sx[11] = 0.64;
+sy[0] = 0.18; sy[1] = 0.72; sy[2] = 0.12; sy[3] = 0.45; sy[4] = 0.15; sy[5] = 0.52; sy[6] = 0.78; sy[7] = 0.08; sy[8] = 0.88; sy[9] = 0.90; sy[10] = 0.92; sy[11] = 0.94;
+sp[0] = 0.031; sp[1] = 0.043; sp[2] = 0.027; sp[3] = 0.05; sp[4] = 0.037; sp[5] = 0.029; sp[6] = 0.045; sp[7] = 0.033; sp[8] = 0.039; sp[9] = 0.026; sp[10] = 0.041; sp[11] = 0.035;
+sph[0] = 0.0; sph[1] = 1.3; sph[2] = 2.1; sph[3] = 0.7; sph[4] = 2.9; sph[5] = 1.1; sph[6] = 0.4; sph[7] = 2.4; sph[8] = 1.8; sph[9] = 0.9; sph[10] = 2.6; sph[11] = 1.5;
+for (i = 0; i < 12; i++) {
+    stars[i] = Sprite();
+    stars[i].SetZ(-50);
+}
+
+logo.image = Image("logo-large.png");
+logo.sprite = Sprite();
+logo.sprite.SetZ(10);
+
+word.image = Image("wordmark.png");
+word.sprite = Sprite();
+word.sprite.SetZ(10);
+
+what = Plymouth.GetMode();
+if (what == "shutdown") mode_file = "mode-shutdown.png";
+else if (what == "reboot") mode_file = "mode-reboot.png";
+else if (what == "updates" || what == "system-upgrade" || what == "firmware-upgrade") mode_file = "mode-updates.png";
+else mode_file = "mode-boot.png";
+modeart.image = Image(mode_file);
+modeart.sprite = Sprite();
+modeart.sprite.SetZ(10);
+
+track.image = Image("track.png");
+track.sprite = Sprite();
+track.sprite.SetZ(10);
+fill.image = Image("fill.png");
+fill.sprite = Sprite();
+fill.sprite.SetZ(11);
+
+global.t = 0;
+global.target = 0;
+global.shown = 0;
+global.laid_w = 0;
+global.laid_h = 0;
+
+fun scaled(image, factor) {
+    return image.Scale(Math.Int(image.GetWidth() * factor), Math.Int(image.GetHeight() * factor));
+}
+
+fun layout() {
+    w = Window.GetWidth();
+    h = Window.GetHeight();
+    if (w == global.laid_w && h == global.laid_h) return;
+    global.laid_w = w;
+    global.laid_h = h;
+    x0 = Window.GetX();
+    y0 = Window.GetY();
+    k = h / 1200;                         // the pictures are drawn for a 1200-pixel-high screen
+
+    bg.sprite.SetImage(bg.image.Scale(w, h));
+    bg.sprite.SetPosition(x0, y0, -100);
+
+    global.size = Math.Int(h * 0.36);
+    global.cx = x0 + Math.Int(w / 2);
+    global.cy = y0 + Math.Int(h * 0.37);
+
+    logo.sprite.SetImage(logo.image.Scale(global.size, global.size));
+    logo.sprite.SetPosition(global.cx - Math.Int(global.size / 2), global.cy - Math.Int(global.size / 2), 10);
+
+    hs = Math.Int(global.size * 1.9);
+    halo.sprite.SetImage(halo.image.Scale(hs, hs));
+    halo.sprite.SetPosition(global.cx - Math.Int(hs / 2), global.cy - Math.Int(hs / 2), 1);
+
+    global.rs = Math.Int(global.size * 1.5);
+    ring.sprite.SetImage(ring.image.Scale(global.rs, global.rs));
+    ring.sprite.SetPosition(global.cx - Math.Int(global.rs / 2), global.cy - Math.Int(global.rs / 2), 2);
+
+    global.cs = Math.Int(global.rs * 1.02);
+    global.comet_scaled = comet.image.Scale(global.cs, global.cs);
+    global.comet_angle = -1;
+
+    ss = Math.Int(h * 0.02);
+    if (ss < 6) ss = 6;
+    small_star = star.image.Scale(ss, ss);
+    for (i = 0; i < 12; i++) {
+        stars[i].SetImage(small_star);
+        stars[i].SetPosition(x0 + Math.Int(sx[i] * w), y0 + Math.Int(sy[i] * h), -50);
+    }
+
+    wm = scaled(word.image, k);
+    word.sprite.SetImage(wm);
+    wy = global.cy + Math.Int(global.size * 0.75) + Math.Int(h * 0.02);
+    word.sprite.SetPosition(global.cx - Math.Int(wm.GetWidth() / 2), wy, 10);
+    md = scaled(modeart.image, k);
+    modeart.sprite.SetImage(md);
+    modeart.sprite.SetPosition(global.cx - Math.Int(md.GetWidth() / 2), wy + wm.GetHeight() + Math.Int(h * 0.01), 10);
+
+    global.bw = Math.Int(w * 0.22);
+    global.bh = Math.Int(h * 0.0117);
+    if (global.bh < 4) global.bh = 4;
+    global.bx = global.cx - Math.Int(global.bw / 2);
+    global.by = y0 + Math.Int(h * 0.89);
+    track.sprite.SetImage(track.image.Scale(global.bw, global.bh));
+    track.sprite.SetPosition(global.bx, global.by, 10);
+    global.ks = global.bh * 4;
+    knob.sprite.SetImage(dot.image.Scale(global.ks, global.ks));
+    fill.sprite.SetPosition(global.bx, global.by, 11);
+    global.drawn_fill = -1;
+}
+
+fun draw() {
+    // The G and its halo go light and dark together, slowly: one round every 5 seconds.
+    glow = Math.Cos(global.t * 0.025);
+    halo.sprite.SetOpacity(0.40 + 0.30 * glow);
+    // The arc of light goes round the G once every 2 seconds (turned every second frame).
+    if (global.t % 2 == 0) {
+        comet.sprite.SetImage(global.comet_scaled.Rotate(global.t * 0.06));
+        comet.sprite.SetPosition(global.cx - Math.Int(global.cs / 2), global.cy - Math.Int(global.cs / 2), 3);
+    }
+    for (i = 0; i < 12; i++) {
+        o = Math.Sin(global.t * sp[i] + sph[i]);
+        if (o < 0) o = -o;
+        stars[i].SetOpacity(0.15 + 0.85 * o);
+    }
+    // The G fades in over the first 0.8 seconds, then between 35% and full brightness.
+    fade = global.t / 40;
+    if (fade > 1) fade = 1;
+    logo.sprite.SetOpacity(fade * (0.675 + 0.325 * glow));
+    // The bar eases towards the real progress, so it never jumps.
+    global.shown = global.shown + (global.target - global.shown) * 0.08;
+    fw = Math.Int(global.bw * global.shown);
+    if (fw < global.bh) fw = global.bh;
+    if (fw != global.drawn_fill) {
+        fill.sprite.SetImage(fill.image.Scale(fw, global.bh));
+        global.drawn_fill = fw;
+        knob.sprite.SetPosition(global.bx + fw - Math.Int(global.ks / 2), global.by + Math.Int(global.bh / 2) - Math.Int(global.ks / 2), 12);
+    }
+}
+
+fun refresh_callback() {
+    global.t = global.t + 1;
+    layout();
+    draw();
+}
+
+fun progress_callback(duration, progress) {
+    global.target = progress;
+}
+
+layout();
+draw();
+Plymouth.SetRefreshFunction(refresh_callback);
+Plymouth.SetBootProgressFunction(progress_callback);
+
+// ── Password dialog (disk encryption): a line of dots under the mode ──
+fun display_password_callback(prompt, bullets) {
+    s = "";
+    for (i = 0; i < bullets; i++) s = s + "•";
+    if (s == "") s = " ";
+    global.pw.image = Image.Text(prompt + "   " + s, 0.84, 0.84, 0.88, 1, "DejaVu Sans 24");
+    global.pw.sprite = Sprite(global.pw.image);
+    global.pw.sprite.SetPosition(global.cx - Math.Int(global.pw.image.GetWidth() / 2), global.by - Math.Int(Window.GetHeight() * 0.07), 20);
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_normal_callback() {
+    if (global.pw.sprite) global.pw.sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);

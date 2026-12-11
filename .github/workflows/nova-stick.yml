@@ -1,0 +1,87 @@
+# Builds the Nova OS stick (nixos/hosts/installer.nix) and publishes it as a pre-release.
+# Run it from the Actions tab (Run workflow), on any branch.
+#
+# Needs two repository secrets, the same keys nixos/secrets/ holds on the build PC:
+#   NOVA_UPDATE_KEY  read-only deploy key of GOONERS-LLC/nova-os (Nova OS Update)
+#   NOVA_REPORT_KEY  write deploy key of GOONERS-LLC/nova-os-reports (error reports)
+#
+# A free runner has about 14 GB of free disk; removing the preinstalled toolchains (.NET,
+# Android, Haskell, CodeQL, Docker images) gives about 45 GB more, enough for the build.
+name: Nova OS stick
+
+# Run workflow (Actions tab) needs this file on main. From any branch: push a tag build-stick-<anything>.
+on:
+  workflow_dispatch:
+  push:
+    tags: [ 'build-stick-*' ]
+
+# A second start on the same branch cancels the first, so only the newest stick builds.
+concurrency:
+  group: nova-stick-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  stick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
+          sudo docker image prune --all --force >/dev/null || true
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            max-jobs = auto
+            cores = 0
+
+      - name: Keys
+        env:
+          UPDATE_KEY: ${{ secrets.NOVA_UPDATE_KEY }}
+          REPORT_KEY: ${{ secrets.NOVA_REPORT_KEY }}
+        run: |
+          # Without them the stick still builds; Nova OS Update and error reports stay off.
+          mkdir -p nixos/secrets
+          if [ -n "$UPDATE_KEY" ]; then printf '%s\n' "$UPDATE_KEY" > nixos/secrets/update_key
+          else echo "::warning::No NOVA_UPDATE_KEY secret: this stick installs Nova OS without updates."; fi
+          if [ -n "$REPORT_KEY" ]; then printf '%s\n' "$REPORT_KEY" > nixos/secrets/report_key
+          else echo "::warning::No NOVA_REPORT_KEY secret: this stick installs Nova OS without error reports."; fi
+          chmod 600 nixos/secrets/* 2>/dev/null || true
+
+      # path: so the untracked secrets/ folder is part of the flake, as release.sh does.
+      - name: Build the stick
+        run: |
+          nix build "path:$PWD/nixos#nixosConfigurations.installer.config.system.build.isoImage" -L --out-link iso
+          rm -rf nixos/secrets
+
+      - name: Split and checksum
+        run: |
+          mkdir out
+          iso_file=$(find -L iso/iso -name '*.iso' | head -1)
+          (cd out && sha256sum "../$iso_file" | sed 's#  .*#  nova-stick.iso#' > nova-stick.iso.sha256)
+          # GitHub allows 2 GB per release file.
+          split -b 1900M -d -a 1 "$iso_file" out/nova-stick.iso.part
+          ls -l out
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="nova-stick-$(date -u +%Y-%m-%d)-$(git rev-parse --short HEAD)-run${GITHUB_RUN_NUMBER}"
+          printf '%s\n' \
+            "Nova OS install stick, built from $(git rev-parse --short HEAD) on ${GITHUB_REF_NAME}." "" \
+            "GitHub allows 2 GB per file, so the image is in parts. Download all of them, then join them:" "" \
+            "Linux or Mac: cat nova-stick.iso.part* > nova-stick.iso" \
+            "Windows (Command Prompt): copy /b nova-stick.iso.part0 + nova-stick.iso.part1 nova-stick.iso" "" \
+            "Check: the joined file's SHA-256 must match nova-stick.iso.sha256. Write it to a USB stick with Rufus (DD mode), balenaEtcher or dd." \
+            > notes.md
+          gh release create "$tag" out/* --prerelease --target "$GITHUB_SHA" --title "Nova OS stick, $(date -u '+%-d %b %Y')" --notes-file notes.md
