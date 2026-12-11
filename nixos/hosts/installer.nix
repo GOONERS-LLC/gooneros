@@ -7,6 +7,7 @@
     ../modules/desktop-mate.nix
     ../modules/audio.nix
     ../modules/wifi.nix
+    ../modules/stick-log.nix
     ../modules/linda.nix
     ../modules/piper.nix
     ../modules/speech.nix
