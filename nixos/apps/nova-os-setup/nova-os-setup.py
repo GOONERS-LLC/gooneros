@@ -32,6 +32,10 @@ USER_RE = re.compile(r"[a-z_][a-z0-9_-]{0,31}")
 HOST_RE = re.compile(r"[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
 RESERVED_USERS = {"root", "nixos", "nobody", "lightdm", "messagebus", "polkituser", "sshd", "daemon", "bin",
                   "users", "wheel", "admin", "nixbld", "systemd-network", "systemd-timesync", "rtkit"}
+# NixOS's working sudo is the setuid wrapper in /run/wrappers. A plain "sudo" from the Nix store
+# (it was first in PATH through the launcher) cannot gain root, so every Wi-Fi scan and the install
+# failed with no message.
+SUDO = "/run/wrappers/bin/sudo" if os.path.exists("/run/wrappers/bin/sudo") else "sudo"
 REFUSED = {"ntfs", "vfat", "BitLocker", "exfat", "swap", "crypto_LUKS"}
 
 CSS = b"""
@@ -247,7 +251,7 @@ class Setup(Gtk.Window):
         return False
 
     def nmcli(self, *args):
-        cmd = ["nmcli", *args] if os.geteuid() == 0 else ["sudo", "-n", "nmcli", *args]
+        cmd = ["nmcli", *args] if os.geteuid() == 0 else [SUDO, "-n", "nmcli", *args]
         try:
             return subprocess.run(cmd, capture_output=True, text=True, timeout=40)
         except (OSError, subprocess.TimeoutExpired):
@@ -509,7 +513,7 @@ class Setup(Gtk.Window):
 
     def run_install(self, part, password, apps, who):
         args = [part] + (["--replace-windows"] if self.choice.get("windows") else [])
-        cmd = [INSTALLER, *args] if os.geteuid() == 0 else ["sudo", "-n", INSTALLER, *args]
+        cmd = [INSTALLER, *args] if os.geteuid() == 0 else [SUDO, "-n", INSTALLER, *args]
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         proc.stdin.write("\n".join([password, apps, *who]) + "\n")
         proc.stdin.close()

@@ -31,7 +31,7 @@ let
     '';
     preFixup = ''
       gappsWrapperArgs+=(
-        --prefix PATH : ${lib.makeBinPath [ pkgs.util-linux pkgs.speechd (pkgs.callPackage ../pkgs/linda-speak.nix { }) pkgs.sudo pkgs.networkmanager pkgs.getent ]}
+        --prefix PATH : ${lib.makeBinPath [ pkgs.util-linux pkgs.speechd (pkgs.callPackage ../pkgs/linda-speak.nix { }) pkgs.networkmanager pkgs.getent ]}
         --set NOVA_INSTALL ${nova-os-install}/bin/nova-os-install
       )
     '';
