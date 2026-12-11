@@ -6,6 +6,15 @@ from this repository and write it to a USB stick.
 
 The source is in the `nixos/` folder.
 
+## Rebuilding (after the first time)
+
+In the `nova-os` folder, one command gets the newest Nova OS from GitHub, builds the stick and puts
+it at `~/nova-stick.iso` with its SHA-256:
+
+```bash
+./build-stick.sh
+```
+
 ## What you need
 
 - A 64-bit x86 PC running Linux (any distribution: Arch, CachyOS, Ubuntu, Fedora, NixOS...), or
@@ -43,7 +52,7 @@ the Linux home folder (`~`), not under `/mnt/c`, or it runs many times slower.
 
 ```bash
 git clone https://github.com/GOONERS-LLC/nova-os.git
-cd novaos
+cd nova-os
 ```
 
 ## 3. Optional: update and report keys
@@ -61,7 +70,7 @@ Every copy of a stick carries these keys, so anyone with the stick can read them
 
 ## 4. Build
 
-From the `novaos` folder:
+From the `nova-os` folder:
 
 ```bash
 nix build "path:$PWD/nixos#nixosConfigurations.installer.config.system.build.isoImage" -L --out-link iso

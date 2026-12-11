@@ -12,6 +12,8 @@
     ../modules/speech.nix
     ../modules/look.nix
     ../modules/setup.nix
+    # The same shortcuts as Nova OS: Win+T or Win+B to the panels, Ctrl+Alt+T for the terminal.
+    ../modules/keybindings.nix
   ];
 
   networking.hostName = "nova-setup";

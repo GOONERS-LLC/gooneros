@@ -14,6 +14,7 @@ let
     { name = "Accessibility Settings"; action = "mate-at-properties"; binding = "<Mod4>u"; }
     { name = "Settings"; action = "nova-settings"; binding = "<Mod4>i"; }
     { name = "Go to the dock and top bar"; action = "xdotool key --clearmodifiers ctrl+alt+Tab"; binding = "<Mod4>b"; }
+    { name = "Go to the top bar"; action = "xdotool key --clearmodifiers ctrl+alt+Tab"; binding = "<Mod4>t"; }
     { name = "Brightness up"; action = "nova-brightness up"; binding = "XF86MonBrightnessUp"; }
     { name = "Brightness down"; action = "nova-brightness down"; binding = "XF86MonBrightnessDown"; }
     { name = "Next voice effect"; action = "novaos-soundboard voice next"; binding = "<Control><Alt>v"; }

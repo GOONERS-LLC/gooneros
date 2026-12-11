@@ -64,9 +64,10 @@ let
   black = { type = "color"; color = "rgb(0,0,0)"; };
   int = lib.gvariant.mkInt32;
   has = id: builtins.elem id (config.nova.apps or [ ]);  # the Setup stick has no app list
+  onStick = !(builtins.hasAttr "apps" (config.nova or { }));
 
   # The panels, as Nova OS had them on Ubuntu: a top bar (menus left, clock and status icons
-  # right) and a dock at the bottom that hides itself and shows open apps. Win+B reaches the dock.
+  # right) and a dock at the bottom that shows open apps. Win+T or Win+B moves to the panels.
   apps = "/run/current-system/sw/share/applications";
   dockApps = lib.filter (a: a != null) [
     (if has "chrome" then "google-chrome.desktop" else null)
@@ -76,7 +77,7 @@ let
     (if has "discord" then "discord.desktop" else null)
     (if has "nova" then "nova.desktop" else null)
     (if has "steam" then "steam.desktop" else null)
-    "nova-settings.desktop"
+    (if onStick then null else "nova-settings.desktop")  # Settings is not on the stick
   ];
   launcherId = n: "dock-app-${toString n}";
   launchers = lib.listToAttrs (lib.imap0 (n: desktop: {
@@ -117,8 +118,8 @@ let
       size = int 52;
       expand = false;
       x-centered = true;
-      auto-hide = true;
-      auto-hide-size = int 1;
+      # Always on screen: hidden behind a 1-pixel edge it looked missing.
+      auto-hide = false;
       screen = int 0;
     };
     "org/mate/panel/objects/menu-bar" = {
