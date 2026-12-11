@@ -118,6 +118,10 @@ let
       size = int 52;
       expand = false;
       x-centered = true;
+      # A panel that does not fill the width floats at y = 0 (the top edge) unless it is pinned to
+      # the bottom: the dock sat on top of the top bar.
+      y = int 0;
+      y-bottom = int 0;
       # Always on screen: hidden behind a 1-pixel edge it looked missing.
       auto-hide = false;
       screen = int 0;

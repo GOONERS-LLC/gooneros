@@ -14,6 +14,8 @@
     ../modules/setup.nix
     # The same shortcuts as Nova OS: Win+T or Win+B to the panels, Ctrl+Alt+T for the terminal.
     ../modules/keybindings.nix
+    # Nova Search: the Windows key tapped alone opens it (the stick showed an error without it).
+    ../modules/gooner-search.nix
   ];
 
   networking.hostName = "nova-setup";
