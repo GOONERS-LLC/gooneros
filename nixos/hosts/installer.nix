@@ -55,6 +55,8 @@
   # The live user "nixos" (from installation-cd-base) logs in by itself and may use sudo without a password.
   services.displayManager.autoLogin.user = "nixos";
   networking.networkmanager.enable = true;
-  networking.wireless.enable = lib.mkForce false;
+  # No networking.wireless.enable = false here: NixOS's NetworkManager runs wpa_supplicant through
+  # networking.wireless (D-Bus controlled). Forcing it off left the stick's Wi-Fi card "unavailable"
+  # in NetworkManager, with no networks, while the card itself worked (wlp1s0, not blocked).
   services.xserver.xkb.layout = "gb";
 }
