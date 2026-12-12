@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Clipboard history keeper: the last 50 copied texts, newest last, in ~/.cache/gooner_clipboard.
+# Clipboard history keeper: the last 50 copied texts, newest last, in ~/.cache/nova_clipboard.
 # Starts with the desktop; Super+V (clipboard-history) shows the list.
-cache="$HOME/.cache/gooner_clipboard"
+cache="$HOME/.cache/nova_clipboard"
 mkdir -p "$(dirname "$cache")"
 touch "$cache"
 chmod 600 "$cache"

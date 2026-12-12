@@ -2,8 +2,8 @@
 # Nova OS Game Mode
 # Optimizes system for gaming, restores on second run.
 
-STATE_FILE="/tmp/gooner_game_mode"
-PREV_GOV_FILE="/tmp/gooner_game_prev_gov"
+STATE_FILE="/tmp/nova_game_mode"
+PREV_GOV_FILE="/tmp/nova_game_prev_gov"
 SERVICES=("bluetooth" "cups" "avahi-daemon")
 
 cleanup() {

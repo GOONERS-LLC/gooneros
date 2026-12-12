@@ -18,7 +18,7 @@ linda-speak "Making a problem report. This takes a few seconds."
   for b in /sys/class/backlight/*; do echo "$b: now $(cat "$b/brightness") max $(cat "$b/max_brightness")"; done
   cat /proc/cmdline
   echo; echo "--- user services"; systemctl --user --failed --no-legend --no-pager 2>&1
-  systemctl --user is-active goondrop novaos-piper 2>&1
+  systemctl --user is-active novadrop novaos-piper 2>&1
   echo; echo "--- failed system services"; systemctl --failed --no-legend --no-pager 2>&1
   echo; echo "--- boot time"; systemd-analyze 2>&1; systemd-analyze blame --no-pager 2>&1 | head -12
   echo; echo "--- this session's errors"; journalctl --user -b -p warning --no-pager 2>&1 | tail -60 | cut -c1-220

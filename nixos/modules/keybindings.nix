@@ -4,8 +4,8 @@ let
   # Only commands that exist on NixOS today; apps and rewritten scripts are added as they are ported.
   custom = [
     # Nova Search: Super+S, and Ctrl+Alt+Space, which xcape sends when Super is tapped alone.
-    { name = "Search"; action = "gooner-search"; binding = "<Mod4>s"; }
-    { name = "Search (Super tap)"; action = "gooner-search"; binding = "<Control><Alt>space"; }
+    { name = "Search"; action = "nova-search"; binding = "<Mod4>s"; }
+    { name = "Search (Super tap)"; action = "nova-search"; binding = "<Control><Alt>space"; }
     { name = "Files"; action = "caja"; binding = "<Mod4>e"; }
     { name = "Dictation on or off"; action = "dictation-toggle"; binding = "<Mod4>h"; }
     { name = "Read the text in the window (OCR)"; action = "ocr-snap"; binding = "<Mod4>o"; }
@@ -40,7 +40,7 @@ let
     { name = "Restart Linda"; action = "novaos-backup-reader"; binding = "<Control><Mod4><Alt>s"; }
     { name = "Close window, or the shut down menu on the desktop"; action = "novaos-power-menu alt-f4"; binding = "<Alt>F4"; }
     { name = "Soundboard clip"; action = "quick-actions soundboard"; binding = "<Alt>4"; }
-    { name = "Soundboard popup"; action = "goon-soundpad"; binding = "<Control><Mod4>s"; }
+    { name = "Soundboard popup"; action = "nova-soundpad"; binding = "<Control><Mod4>s"; }
     { name = "Spotify track 1"; action = "quick-actions track 2LxAeJ9KUj1GRS9oeHgQ3i"; binding = "<Alt>1"; }
     { name = "Spotify track 2"; action = "quick-actions track 7556LMF1GR5QawF5PHLjI7"; binding = "<Alt>2"; }
     { name = "Spotify track 3"; action = "quick-actions track 1RzoeeRcPa63IPbe0m3fH9"; binding = "<Alt>3"; }

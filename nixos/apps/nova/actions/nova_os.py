@@ -236,8 +236,8 @@ def play_on_spotify(query):
     return f"Opened Spotify's search for {query}. Press Enter on the top result to play."
 
 
-def gooner_search():
-    return "Opened Nova Search." if _start(["gooner-search"]) else "Couldn't open search."
+def nova_search():
+    return "Opened Nova Search." if _start(["nova-search"]) else "Couldn't open search."
 
 
 # ── Screen, sound tools, stream deck, the rest of Nova OS ──────────────────
@@ -349,7 +349,7 @@ ACTIONS = {f.__name__: f for f in (
     set_wifi, connect_wifi, set_bluetooth, list_bluetooth_devices, connect_bluetooth,
     set_power_mode, get_power_mode, toggle_setting, open_settings_panel,
     get_active_window, read_selected_text, take_screenshot_file, read_web_article,
-    play_on_spotify, gooner_search, look_at_screen,
+    play_on_spotify, nova_search, look_at_screen,
     screen_off, get_brightness, play_sound_clip, list_sound_clips, stop_sound_clips, set_voice_effect,
     set_noise_cancelling, set_stream_deck_key, open_stream_deck, open_launchpad, show_goontionary,
     get_temperatures,
@@ -394,7 +394,7 @@ TOOL_DECLARATIONS = [
     _s("read_web_article", "Read the web article in the browser aloud, without menus and adverts.",
        {"url": _str("Optional address; the browser's current page when empty")}),
     _s("play_on_spotify", "Search Spotify for a song, artist, album or playlist.", {"query": _str("What to play")}, ["query"]),
-    _s("gooner_search", "Open Nova Search, Nova OS's search for apps, files and settings."),
+    _s("nova_search", "Open Nova Search, Nova OS's search for apps, files and settings."),
     _s("look_at_screen", "Look at the user's screen once and answer a question about it, such as what an image shows, "
        "what a dialog says or where a button is. The user is blind, so describe clearly.",
        {"question": _str("What to find out from the screen")}, ["question"]),

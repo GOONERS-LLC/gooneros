@@ -7,7 +7,7 @@ command -v zenity >/dev/null 2>&1 || { notify-send "Wellness Check" "zenity not 
 USER_RESPONSE=$(zenity --entry --title="Nova OS Wellness" --text="How are you feeling today? (e.g., Great, Tired, Focused, Stressed)")
 
 if [ -n "$USER_RESPONSE" ]; then
-    LOG_DIR="${HOME:-/tmp}/.local/share/gooner"
+    LOG_DIR="${HOME:-/tmp}/.local/share/novaos"
     LOG_FILE="$LOG_DIR/wellness.log"
     mkdir -p "$LOG_DIR"
     

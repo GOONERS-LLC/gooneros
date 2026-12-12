@@ -6,7 +6,7 @@
 # speakers and the headphone jack as two separate outputs, and a call app can play on the one the
 # volume keys did not change. So every real output follows the one volume.
 #
-# Louder: everything plays into "Louder speakers" (gooner_louder, a PipeWire filter-chain running
+# Louder: everything plays into "Louder speakers" (nova_louder, a PipeWire filter-chain running
 # as this user: +6 or +10 dB, then a look-ahead limiter at -1 dB), which plays on the real speakers
 # or headphones at 100 percent. The volume is then Louder speakers' own, so the volume sliders and the
 # keys move the same thing.
@@ -21,8 +21,8 @@ set -u
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 DIR="$HOME/.config/novaos/sound"
 mkdir -p "$DIR"
-LOUD=gooner_louder
-LOUD_OUT=gooner_louder_out
+LOUD=nova_louder
+LOUD_OUT=nova_louder_out
 PLUGIN=/usr/lib/ladspa/fast_lookahead_limiter_1913.so
 CONF_SRC=/usr/share/novaos/novaos-louder.conf
 PID="$XDG_RUNTIME_DIR/novaos-louder.pid"

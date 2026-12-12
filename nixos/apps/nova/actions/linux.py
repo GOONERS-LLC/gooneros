@@ -181,7 +181,7 @@ def launch_app(app_name):
     aliases = {"file explorer": "caja", "files": "caja", "file manager": "caja",
                "notepad": "pluma", "text editor": "pluma", "terminal": "mate-terminal",
                "browser": "google chrome", "chrome": "google chrome", "music": "spotify",
-               "calculator": "goonculator", "settings": "control center"}
+               "calculator": "novaculator", "settings": "control center"}
     key = aliases.get(key, key)
     best, score = None, 0.0
     for app in _desktop_apps():

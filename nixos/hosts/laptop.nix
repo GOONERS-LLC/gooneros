@@ -16,9 +16,9 @@
     ../modules/piper.nix
     ../modules/speech.nix
     ../modules/novaos-scripts.nix
-    ../modules/goon-tools.nix
+    ../modules/nova-tools.nix
     ../modules/keybindings.nix
-    ../modules/gooner-search.nix
+    ../modules/nova-search.nix
     ../modules/apps.nix
     ../modules/first-boot-apps.nix
     ../modules/look.nix

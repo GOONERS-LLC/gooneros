@@ -2,7 +2,7 @@
 # Toggle battery charge threshold (80% vs 100%)
 # Uses sysfs directly (supports most laptops with charge control)
 
-FLAG_FILE="/tmp/gooner_battery_mode"
+FLAG_FILE="/tmp/nova_battery_mode"
 
 find_battery() {
     for bat in /sys/class/power_supply/BAT* /sys/class/power_supply/battery*; do

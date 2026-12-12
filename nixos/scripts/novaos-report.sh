@@ -85,7 +85,7 @@ log_gnome() {
 
 log_novaos() {
   [ -f /var/log/novaos-firstboot.log ] && cp /var/log/novaos-firstboot.log "$LOG_DIR/" 2>/dev/null || true
-  [ -f /etc/gooner/hardware.json ] && cp /etc/gooner/hardware.json "$LOG_DIR/" 2>/dev/null || true
+  [ -f /etc/novaos/hardware.json ] && cp /etc/novaos/hardware.json "$LOG_DIR/" 2>/dev/null || true
 }
 
 log_network() {

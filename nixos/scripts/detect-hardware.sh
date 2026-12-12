@@ -1,10 +1,10 @@
 #!/bin/bash
 # Hardware Detection for Nova OS
-# Detects keyboard backlight, camera, touchpad, audio, GPU, CPU and outputs /etc/gooner/hardware.json
+# Detects keyboard backlight, camera, touchpad, audio, GPU, CPU and outputs /etc/novaos/hardware.json
 # Run: bash detect-hardware.sh
 set -euo pipefail
 
-CONF_DIR="/etc/gooner"
+CONF_DIR="/etc/novaos"
 mkdir -p "$CONF_DIR"
 
 # --- Keyboard Backlight ---

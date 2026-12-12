@@ -93,7 +93,7 @@ let
     lib.concatStrings (
       lib.mapAttrsToList (name: deps: ''
         install -Dm755 ${../scripts + "/${name}.sh"} $out/bin/${name}
-        substituteInPlace $out/bin/${name} --replace-quiet /usr/share/sounds/gooner ${sounds} \
+        substituteInPlace $out/bin/${name} --replace-quiet /usr/share/sounds/nova ${sounds} \
           --replace-quiet /usr/share/novaos/novaos-louder.conf ${../files/novaos-louder.conf} \
           --replace-quiet /usr/share/novaos/goontionary.txt ${../files/goontionary.txt} \
           --replace-quiet /usr/lib/rnnoise-ladspa ${pkgs.rnnoise-plugin}/lib/ladspa \
@@ -328,7 +328,7 @@ in
     };
   };
 
-  # 99-gooner-camera.rules and 99-gooner-game-mode.rules, with wheel for Ubuntu's sudo group.
+  # 99-nova-camera.rules and 99-nova-game-mode.rules, with wheel for Ubuntu's sudo group.
   security.polkit.extraConfig = ''
     // novaos-settings-helper: wheel may change its few root settings without a password.
     polkit.addRule(function(action, subject) {

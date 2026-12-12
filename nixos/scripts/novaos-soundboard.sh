@@ -28,20 +28,20 @@
 #                                     and noise cancelling, in your headphones. Prints the setting.
 #
 # Voice effects and noise cancelling sit between your microphone and the mix, in their own small
-# PipeWire filter ("Voice effects", gooner_voice):  real mic -> gooner_voice -> mix.
+# PipeWire filter ("Voice effects", nova_voice):  real mic -> nova_voice -> mix.
 # Changing microphone (a headset in or out) only moves that first link: the mix and
 # "Microphone and soundboard" stay, so calls and games never lose their microphone.
 #   novaos-soundboard status
 set -u
 DIR="$HOME/.config/novaos/soundboard"
 CLIPS="$DIR/clips.tsv"
-FIRST_CLIP=/usr/share/sounds/gooner/soundboard-clip.mp3
-SB=gooner_soundboard        # clips play here
-MIX=gooner_mic_mix          # real mic + clips
-SRC=gooner_mic              # what apps record from
-VOICE=gooner_voice          # voice effects and noise cancelling, before the mix
-BUS=gooner_mic_voice        # the voice filter's output; it goes on into the mix (and your ears)
-VOICE_PID="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/gooner-voice.pid"
+FIRST_CLIP=/usr/share/sounds/nova/soundboard-clip.mp3
+SB=nova_soundboard        # clips play here
+MIX=nova_mic_mix          # real mic + clips
+SRC=nova_mic              # what apps record from
+VOICE=nova_voice          # voice effects and noise cancelling, before the mix
+BUS=nova_mic_voice        # the voice filter's output; it goes on into the mix (and your ears)
+VOICE_PID="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/nova-voice.pid"
 LADSPA_DIR=/usr/lib/ladspa
 RNNOISE=/usr/lib/rnnoise-ladspa/librnnoise_ladspa.so
 VOICES="normal deep demon chipmunk giant robot alien telephone radio megaphone arcade cave stadium jet choir underwater bad-signal echo"
@@ -85,7 +85,7 @@ except Exception: data = []
 out = []
 for s in data:
     n = s.get("name", "")
-    if n.startswith("gooner_") or n.endswith(".monitor"):
+    if n.startswith("nova_") or n.endswith(".monitor"):
         continue
     port = next((p for p in s.get("ports", []) if p.get("name") == s.get("active_port")), {})
     unavailable = port.get("availability") == "not available"
@@ -148,7 +148,7 @@ mic_mute() {  # on|off|toggle|get
   echo "$want"
 }
 
-our_modules() { pactl list short modules 2>/dev/null | grep -E "gooner_(soundboard|mic)" | cut -f1; }
+our_modules() { pactl list short modules 2>/dev/null | grep -E "nova_(soundboard|mic)" | cut -f1; }
 
 teardown() {
   local m
@@ -226,7 +226,7 @@ voice_start() {
   want="$(voice) $(noise)"
   if voice_running && [ "$(cat "$DIR/.voice-running" 2>/dev/null)" = "$want" ]; then return 0; fi
   voice_stop
-  conf="$XDG_RUNTIME_DIR/gooner-voice.conf"
+  conf="$XDG_RUNTIME_DIR/nova-voice.conf"
   cat > "$conf" <<CONF
 context.properties = { log.level = 0 }
 context.spa-libs = { audio.convert.* = audioconvert/libspa-audioconvert support.* = support/libspa-support }
@@ -245,7 +245,7 @@ $(voice_graph)
       audio.channels = 1
       audio.position = [ MONO ]
       capture.props = { node.name = "$VOICE" media.class = Audio/Sink priority.session = 0 node.passive = false }
-      playback.props = { node.name = "gooner_voice_out" target.object = "$BUS" node.dont-reconnect = false stream.dont-remix = false }
+      playback.props = { node.name = "nova_voice_out" target.object = "$BUS" node.dont-reconnect = false stream.dont-remix = false }
     }
   }
 ]
@@ -390,7 +390,7 @@ clips_to_mix() {
 
 set_mic() {
   local m="$1"
-  case "$m" in gooner_*|*.monitor|"") echo "not a microphone: $m" >&2; return 2 ;; esac
+  case "$m" in nova_*|*.monitor|"") echo "not a microphone: $m" >&2; return 2 ;; esac
   echo "$m" > "$DIR/real-mic"
   if graph_wanted; then setup; pactl set-default-source $SRC 2>/dev/null; else pactl set-default-source "$m"; fi
 }
@@ -417,7 +417,7 @@ set_noise() {
   if [ "$1" = off ]; then linda-speak "Noise cancelling off"; else linda-speak "Noise cancelling $1"; fi
 }
 
-PIDS="${XDG_RUNTIME_DIR:-/tmp}/gooner-soundboard.pid"
+PIDS="${XDG_RUNTIME_DIR:-/tmp}/nova-soundboard.pid"
 stop() {  # each clip runs in its own process group
   local pid
   for pid in $(cat "$PIDS" 2>/dev/null); do kill -- "-$pid" 2>/dev/null; done
@@ -442,7 +442,7 @@ play_file() {
       PULSE_SINK=$t gst-play-1.0 --no-interactive -q "$f" >/dev/null 2>&1
     else
       pw-play "$f" 2>/dev/null || gst-play-1.0 --no-interactive -q "$f" >/dev/null 2>&1
-    fi' --gooner-soundboard-clip "$f" "$target" >/dev/null 2>&1 < /dev/null &
+    fi' --nova-soundboard-clip "$f" "$target" >/dev/null 2>&1 < /dev/null &
   echo $! >> "$PIDS"
 }
 
@@ -458,7 +458,7 @@ keep_default() {
   feeds() { pactl list short modules 2>/dev/null | grep -qF "source=$1 sink=$(mic_sink) "; }
   d=$(pactl get-default-source 2>/dev/null)
   case "$d" in
-    ""|"$SRC"|gooner_*|*.monitor)
+    ""|"$SRC"|nova_*|*.monitor)
       # The mix is the default: make sure a microphone that is still there feeds it (an
       # unplugged headset leaves the internal microphone).
       m=$(real_mic)
@@ -474,7 +474,7 @@ keep_default() {
 
 watch() {
   # One watcher per sign-in.
-  local lock="$XDG_RUNTIME_DIR/gooner-soundboard.watch.lock"
+  local lock="$XDG_RUNTIME_DIR/nova-soundboard.watch.lock"
   exec 9>"$lock"
   flock -n 9 || exit 0
   # Stops once this sign-in is over (its runtime folder, and the lock in it, are gone).

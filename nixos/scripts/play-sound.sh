@@ -3,7 +3,7 @@
 # Usage: ./play-sound.sh [sound-name]
 # Examples: ./play-sound.sh Sosumi  ./play-sound.sh Ping  ./play-sound.sh --list
 
-SOUND_DIR="/usr/share/sounds/gooner"
+SOUND_DIR="/usr/share/sounds/nova"
 
 if [ "$1" = "--list" ] || [ "$1" = "-l" ]; then
   echo "Available macOS sounds:"

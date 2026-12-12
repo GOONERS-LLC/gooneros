@@ -18,9 +18,9 @@ in
     config = { environment.systemPackages = [ (pkgs.callPackage ./pkgs/claude-desktop.nix { }) pkgs.claude-code ]; };
   }
   {
-    id = "goontation"; core = true; name = "Nova Dictation"; checked = true; unfree = [ ];
+    id = "novatation"; core = true; name = "Nova Dictation"; checked = true; unfree = [ ];
     description = "Offline dictation: hold the hotkey, speak, and it types for you";
-    config = { environment.systemPackages = [ (pkgs.callPackage ./pkgs/goontation.nix { }) ]; };
+    config = { environment.systemPackages = [ (pkgs.callPackage ./pkgs/novatation.nix { }) ]; };
   }
   {
     id = "clipboard"; core = true; name = "Clipboard History"; checked = true; unfree = [ ];
@@ -28,39 +28,39 @@ in
     config = { environment.systemPackages = [ (pkgs.callPackage ./pkgs/clipboard-history.nix { }) ]; };
   }
   {
-    id = "goonculator"; core = true; name = "Nova Calculator"; checked = true; unfree = [ ];
+    id = "novaculator"; core = true; name = "Nova Calculator"; checked = true; unfree = [ ];
     description = "Accessible calculator";
     config = { environment.systemPackages = [ (electronApp {
-      pname = "goonculator"; displayName = "Nova Calculator"; repo = "accessable-calculator";
+      pname = "novaculator"; displayName = "Nova Calculator"; repo = "accessable-calculator";
       rev = "09f5cc4bdcbef6b1d5e3a962a405e8c3a019467e"; hash = "sha256-5uNdjiGyNzwPX8HZEipkZI3Kfwp43coSeSI5XyF44og=";
-      comment = "Accessible calculator"; categories = [ "Utility" "Calculator" ]; icon = ./files/icons/goonculator.svg;
+      comment = "Accessible calculator"; categories = [ "Utility" "Calculator" ]; icon = ./files/icons/novaculator.svg;
     }) ]; };
   }
   {
-    id = "goonerplayer"; core = true; name = "Nova Player"; checked = true; unfree = [ ];
+    id = "novaplayer"; core = true; name = "Nova Player"; checked = true; unfree = [ ];
     description = "Accessible music and video player";
     config = { environment.systemPackages = [ (electronApp {
-      pname = "goonerplayer"; displayName = "Nova Player"; repo = "accessible-media-player";
+      pname = "novaplayer"; displayName = "Nova Player"; repo = "accessible-media-player";
       rev = "eba52a816caca9acec960fd8ca7b6bea0827269d"; hash = "sha256-RlaV8LOY/IH65xnCys0Tktd0PJHKdKwF7t0RONHnM48=";
-      comment = "Accessible audio and video player"; categories = [ "AudioVideo" "Player" ]; icon = ./files/icons/goonerplayer.svg;
+      comment = "Accessible audio and video player"; categories = [ "AudioVideo" "Player" ]; icon = ./files/icons/novaplayer.svg;
       mimeTypes = [ "audio/mpeg" "audio/mp4" "audio/x-m4a" "audio/aac" "audio/ogg" "audio/opus" "audio/flac" "audio/wav"
                     "audio/webm" "video/mp4" "video/mpeg" "video/webm" "video/x-matroska" "video/quicktime" "video/x-msvideo" "video/ogg" ];
     }) ]; };
   }
   {
-    id = "gooncorder"; core = true; name = "Nova Recorder"; checked = true; unfree = [ ];
+    id = "novacorder"; core = true; name = "Nova Recorder"; checked = true; unfree = [ ];
     description = "Audio recorder with beats and offline transcription";
-    config = { environment.systemPackages = [ (pkgs.callPackage ./pkgs/gooncorder.nix { inherit electronApp; }) ]; };
+    config = { environment.systemPackages = [ (pkgs.callPackage ./pkgs/novacorder.nix { inherit electronApp; }) ]; };
   }
   {
-    id = "goonerstudios"; core = true; name = "Nova Studio"; checked = true; unfree = [ ];
+    id = "novastudios"; core = true; name = "Nova Studio"; checked = true; unfree = [ ];
     description = "Video editor, photo editor and file converter";
-    config = { environment.systemPackages = [ (pkgs.callPackage ./pkgs/gooner-studios.nix { }) ]; };
+    config = { environment.systemPackages = [ (pkgs.callPackage ./pkgs/nova-studios.nix { }) ]; };
   }
   {
-    id = "goondrop"; core = true; name = "Nova Drop"; checked = true; unfree = [ ];
+    id = "novadrop"; core = true; name = "Nova Drop"; checked = true; unfree = [ ];
     description = "Files, clipboard, links and mouse between your iPhone and the computer";
-    config = import ./modules/goon-drop.nix { inherit pkgs lib; };
+    config = import ./modules/nova-drop.nix { inherit pkgs lib; };
   }
   {
     id = "nova"; core = true; name = "Nova"; checked = true; unfree = [ ];
@@ -68,9 +68,9 @@ in
     config = import ./modules/nova.nix { inherit pkgs lib; };
   }
   {
-    id = "goonoverlay"; core = true; name = "Nova Overlay"; checked = true; unfree = [ ];
+    id = "novaoverlay"; core = true; name = "Nova Overlay"; checked = true; unfree = [ ];
     description = "Ctrl+Alt+A: a clean, readable version of the app, website or game on screen";
-    config = import ./modules/goon-overlay.nix { inherit pkgs lib; };
+    config = import ./modules/nova-overlay.nix { inherit pkgs lib; };
   }
   {
     id = "steam"; name = "Steam"; checked = true; unfree = [ "steam" "steam-unwrapped" ];

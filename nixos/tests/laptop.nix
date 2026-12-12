@@ -96,8 +96,8 @@
     with subtest("Soundboard keeps working when a headset is unplugged and plugged back in"):
         sb = lambda c: as_user("sam", "novaos-soundboard " + c)
         pa = lambda c: as_user("sam", "pactl " + c)
-        machine.wait_until_succeeds(pa("list short sources | grep -qw gooner_mic"), timeout=120)
-        mix_default = lambda: machine.wait_until_succeeds(pa("get-default-source | grep -qx gooner_mic"), timeout=30)
+        machine.wait_until_succeeds(pa("list short sources | grep -qw nova_mic"), timeout=120)
+        mix_default = lambda: machine.wait_until_succeeds(pa("get-default-source | grep -qx nova_mic"), timeout=30)
         mix_default()
         plug = "load-module module-null-sink media.class=Audio/Source/Virtual sink_name=replug_headset"
         # Plugged in: the headset becomes the default, the watcher feeds it into the mix.
@@ -120,7 +120,7 @@
             machine.succeed(pa("unload-module $(pactl list short modules | grep sink_name=replug_headset | cut -f1)"))
             mix_default()
         # Only one copy of the mix, and its microphone link points at a microphone that exists.
-        assert machine.succeed(pa("list short sources | grep -cw gooner_mic")).strip() == "1"
+        assert machine.succeed(pa("list short sources | grep -cw nova_mic")).strip() == "1"
 
     with subtest("Settings: computer name, name and user name"):
         helper = "PKEXEC_UID=1000 novaos-settings-helper"

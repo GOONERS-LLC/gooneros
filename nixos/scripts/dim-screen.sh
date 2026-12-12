@@ -2,7 +2,7 @@
 # Dim Screen / Brightness Toggle
 # Toggles between 10% and 100% using a flag file (avoids raw-vs-percentage mismatch).
 
-FLAG_FILE="/tmp/gooner_dim_screen"
+FLAG_FILE="/tmp/nova_dim_screen"
 
 if ! command -v brightnessctl &> /dev/null; then
     notify-send "Error" "brightnessctl is not installed."

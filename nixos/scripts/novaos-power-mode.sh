@@ -138,7 +138,7 @@ watch() {
     busy=$((b1 - b0)); idle=$((i1 - i0)); b0=$b1; i0=$i1
     load=$(( (busy + idle) > 0 ? 100 * busy / (busy + idle) : 0 ))
     # Game Mode, or an app holding a profile, decides for itself.
-    if [ -e /tmp/gooner_game_mode ] || powerprofilesctl list-holds 2>/dev/null | grep -q .; then continue; fi
+    if [ -e /tmp/nova_game_mode ] || powerprofilesctl list-holds 2>/dev/null | grep -q .; then continue; fi
     # Seconds the load has been high, or low, in a row.
     if [ "$load" -ge 30 ]; then since_up=$((since_up + 3)); since_down=0; else since_up=0; fi
     if [ "$load" -lt 15 ]; then since_down=$((since_down + 3)); fi

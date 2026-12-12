@@ -7,9 +7,9 @@
     ../modules/piper.nix
     ../modules/speech.nix
     ../modules/novaos-scripts.nix
-    ../modules/goon-tools.nix
+    ../modules/nova-tools.nix
     ../modules/keybindings.nix
-    ../modules/gooner-search.nix
+    ../modules/nova-search.nix
     ../modules/apps.nix
     ../modules/look.nix
   ];
@@ -22,12 +22,12 @@
   # Full HD in the hand-run VM window (QEMU's default is 1024x768).
   virtualisation.vmVariant.virtualisation.resolution = { x = 1920; y = 1080; };
 
-  services.displayManager.autoLogin.user = "goon";
+  services.displayManager.autoLogin.user = "nova";
 
   # Throwaway test user for the spike VM only.
-  users.users.goon = {
+  users.users.nova = {
     isNormalUser = true;
-    initialPassword = "goon";
+    initialPassword = "nova";
     extraGroups = [ "wheel" "audio" "video" ];
   };
 

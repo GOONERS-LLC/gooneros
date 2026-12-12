@@ -84,8 +84,8 @@ do_action() {
     mic|play-pause|next|previous) quick-actions "$1" ;;
     clip[0-9]*) novaos-soundboard play "${1#clip}" ;;
     stop-clips) novaos-soundboard stop ;;
-    audio-centre) setsid goon-audio >/dev/null 2>&1 < /dev/null & ;;
-    soundboard) setsid goon-soundboard >/dev/null 2>&1 < /dev/null & ;;
+    audio-centre) setsid nova-audio >/dev/null 2>&1 < /dev/null & ;;
+    soundboard) setsid nova-soundboard >/dev/null 2>&1 < /dev/null & ;;
   esac
 }
 

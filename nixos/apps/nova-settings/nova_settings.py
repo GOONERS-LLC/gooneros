@@ -38,7 +38,7 @@ CONTRAST_THEME = "HighContrast"
 # What "Make Nova OS apps the defaults" sets: your own apps wherever they can open a file.
 DEFAULT_APPS = {
     "caja-folder-handler.desktop": ["inode/directory"],
-    "goonerplayer.desktop": [
+    "novaplayer.desktop": [
         "audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/ogg", "audio/opus", "audio/flac",
         "audio/x-flac", "audio/wav", "audio/x-wav", "audio/webm", "audio/x-ms-wma", "video/mp4",
         "video/mpeg", "video/webm", "video/x-matroska", "video/quicktime", "video/x-msvideo", "video/ogg",
@@ -502,9 +502,9 @@ class Settings(Gtk.Window):
         except (IndexError, ValueError):
             level = 50
         p.slider("Volume", level, lambda v: run("wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", f"{v}%"))
-        p.button("Audio centre", lambda: spawn("goon-audio"), "Microphone, each app's volume, Louder")
-        p.button("Soundboard", lambda: spawn("goon-soundboard"))
-        p.button("Soundboard popup (Ctrl+Win+S)", lambda: spawn("goon-soundpad"))
+        p.button("Audio centre", lambda: spawn("nova-audio"), "Microphone, each app's volume, Louder")
+        p.button("Soundboard", lambda: spawn("nova-soundboard"))
+        p.button("Soundboard popup (Ctrl+Win+S)", lambda: spawn("nova-soundpad"))
         p.section("Display")
         try:
             bright = int(output("nova-brightness", "get") or 100)
@@ -718,7 +718,7 @@ class Settings(Gtk.Window):
         threading.Thread(target=work, daemon=True).start()
 
     def refresh_defaults(self):
-        pretty = {"goonerplayer.desktop": "Nova Player", "caja-folder-handler.desktop": "Files"}
+        pretty = {"novaplayer.desktop": "Nova Player", "caja-folder-handler.desktop": "Files"}
 
         def opens(mime):
             app = output("xdg-mime", "query", "default", mime)
@@ -779,7 +779,7 @@ class Settings(Gtk.Window):
         p = Page(self, "Time & language")
         p.note(time.strftime("It is %H:%M on %A %d %B %Y."))
         p.button("Keyboard layout", lambda: spawn("mate-keyboard-properties"))
-        p.button("Keyboard shortcuts", lambda: spawn("goon-shortcuts"))
+        p.button("Keyboard shortcuts", lambda: spawn("nova-shortcuts"))
         return p
 
     def page_gaming(self):
@@ -803,7 +803,7 @@ class Settings(Gtk.Window):
     # (label, command) for a three-finger swipe. "" is off.
     GESTURE_ACTIONS = [
         ("", "Nothing"),
-        ("gooner-search", "Nova Search"),
+        ("nova-search", "Nova Search"),
         ("xdotool key ctrl+alt+d", "Show desktop"),
         ("xdotool key alt+Tab", "Switch app"),
         ("xdotool key ctrl+alt+Right", "Next workspace"),
@@ -817,7 +817,7 @@ class Settings(Gtk.Window):
         ("screenshot", "Screenshot"),
         ("xdotool key alt+F4", "Close window"),
     ]
-    GESTURE_DEFAULTS = {"up": "gooner-search", "down": "xdotool key ctrl+alt+d",
+    GESTURE_DEFAULTS = {"up": "nova-search", "down": "xdotool key ctrl+alt+d",
                         "left": "xdotool key ctrl+alt+Right", "right": "xdotool key ctrl+alt+Left"}
     CUSTOM_HINTS = {
         "cmd": "A command, such as: notify-send Hello",
@@ -1222,19 +1222,19 @@ class Settings(Gtk.Window):
             if have("nova-chrome-setup"):
                 p.button("Add Nova to Chrome", lambda: spawn("nova-chrome-setup"))
 
-        if have("goon-overlay"):
+        if have("nova-overlay"):
             p.section("Nova Overlay")
-            p.switch("Start Nova Overlay at sign-in", self.starts_at_sign_in("goon-overlay.desktop", False),
-                     lambda on: self.set_sign_in("goon-overlay.desktop", "Nova Overlay", "goon-overlay --startup", on),
+            p.switch("Start Nova Overlay at sign-in", self.starts_at_sign_in("nova-overlay.desktop", False),
+                     lambda on: self.set_sign_in("nova-overlay.desktop", "Nova Overlay", "nova-overlay --startup", on),
                      "Off: Ctrl+Alt+A starts it when you need it")
-            p.button("Show Nova Overlay now (Ctrl+Alt+A)", lambda: spawn("goon-overlay-hotkey"))
+            p.button("Show Nova Overlay now (Ctrl+Alt+A)", lambda: spawn("nova-overlay-hotkey"))
 
-        if have("goon-drop"):
+        if have("nova-drop"):
             p.section("Nova Drop")
-            p.switch("Start Nova Drop at sign-in", self.starts_at_sign_in("goondrop-launcher.desktop", True),
-                     lambda on: self.set_sign_in("goondrop-launcher.desktop", "Nova Drop", "goon-drop --background", on),
+            p.switch("Start Nova Drop at sign-in", self.starts_at_sign_in("novadrop-launcher.desktop", True),
+                     lambda on: self.set_sign_in("novadrop-launcher.desktop", "Nova Drop", "nova-drop --background", on),
                      "Lets the iPhone app reach the computer without opening Nova Drop first")
-            p.button("Open Nova Drop", lambda: spawn("goon-drop"))
+            p.button("Open Nova Drop", lambda: spawn("nova-drop"))
 
         p.section("Goontionary")
         g = "novaos-goontionary"
@@ -1263,10 +1263,10 @@ class Settings(Gtk.Window):
         p.section("Sound tools")
         p.switch("Soundboard clips into the microphone", self.starts_at_sign_in("novaos-soundboard.desktop", True),
                  lambda on: self.set_sign_in("novaos-soundboard.desktop", "Soundboard", "novaos-soundboard watch", on))
-        p.button("Soundboard", lambda: spawn("goon-soundboard"))
-        p.button("Soundboard popup (Ctrl+Win+S)", lambda: spawn("goon-soundpad"))
-        p.button("Audio Centre", lambda: spawn("goon-audio"))
-        p.button("Keyboard Shortcuts", lambda: spawn("goon-shortcuts"))
+        p.button("Soundboard", lambda: spawn("nova-soundboard"))
+        p.button("Soundboard popup (Ctrl+Win+S)", lambda: spawn("nova-soundpad"))
+        p.button("Audio Centre", lambda: spawn("nova-audio"))
+        p.button("Keyboard Shortcuts", lambda: spawn("nova-shortcuts"))
         return p
 
     # --- Accessibility -------------------------------------------------------------------------

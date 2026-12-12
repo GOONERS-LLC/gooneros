@@ -7,14 +7,14 @@
 #   novaos-startup-sound --preview   play the chosen sound now
 #   novaos-startup-sound --shutdown  play it as the computer shuts down or restarts
 #                                      (novaos-shutdown-sound.service, a user service)
-DIR=/usr/share/sounds/gooner/startup
+DIR=/usr/share/sounds/nova/startup
 FLAG=/tmp/.novaos-startup-sound-played
 choice=$(cat /etc/novaos/startup-sound 2>/dev/null || echo clip)
 [ -f /etc/novaos/startup-sound-off ] && choice=off
 case "$choice" in
   off) exit 0 ;;
   custom) SOUND=$(ls /etc/novaos/startup-custom.* 2>/dev/null | head -n 1) ;;
-  clip) SOUND=/usr/share/sounds/gooner/soundboard-clip.mp3 ;;
+  clip) SOUND=/usr/share/sounds/nova/soundboard-clip.mp3 ;;
   *) SOUND="$DIR/$choice.wav" ;;
 esac
 [ -f "${SOUND:-}" ] || SOUND="$DIR/soft.wav"

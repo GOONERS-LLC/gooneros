@@ -9,7 +9,7 @@ launch() { setsid -f sh -c "$1" >/dev/null 2>&1; }
 
 run() {
   case "$1" in
-    apps|search)   launch "gooner-search" ;;
+    apps|search)   launch "nova-search" ;;
     power)         launch "mate-power-preferences" ;;
     system|devices) launch "about-your-device" ;;
     network)       launch "nm-connection-editor" ;;

@@ -53,7 +53,7 @@ case "${1:-}" in
   chrome)         setsid google-chrome-stable >/dev/null 2>&1 < /dev/null & ;;
   soundboard)
     # The soundboard's first clip. novaos-soundboard (into the microphone too) comes later.
-    clip=/usr/share/sounds/gooner/soundboard-clip.mp3
+    clip=/usr/share/sounds/nova/soundboard-clip.mp3
     pkill -u "$(id -u)" -f "pw-play $clip" 2>/dev/null
     setsid pw-play "$clip" >/dev/null 2>&1 < /dev/null & ;;
   *) echo "usage: quick-actions <action>" >&2; exit 2 ;;

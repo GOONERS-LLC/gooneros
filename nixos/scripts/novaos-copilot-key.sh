@@ -19,7 +19,7 @@ EV_KEY = 1
 HOLD = 0.6        # seconds held to count as "hold"
 DOUBLE = 0.4      # seconds within which a second tap counts as a double tap
 EVENT = struct.Struct("llHHi")
-DOUBLE_TAP = ["goon-shortcuts"]
+DOUBLE_TAP = ["nova-shortcuts"]
 HELD = ["nova", "--talk"]
 TRIPLE_TAP = ["novaos-goontionary"]
 

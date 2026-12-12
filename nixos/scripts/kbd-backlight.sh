@@ -4,7 +4,7 @@
 # Supports sysfs (standard), openrgb, asusctl
 # Bind to F4
 
-CONF="/etc/gooner/hardware.json"
+CONF="/etc/novaos/hardware.json"
 TYPE="none"
 KBD_PATH=""
 KBD_MAX=0

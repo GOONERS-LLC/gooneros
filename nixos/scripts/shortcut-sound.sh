@@ -4,7 +4,7 @@
 # Usage: shortcut-sound.sh [sound-name] [command] [args...]
 #   or: shortcut-sound.sh --daemon   (run as background daemon watching for shortcuts)
 
-SOUND_DIR="/usr/share/sounds/gooner"
+SOUND_DIR="/usr/share/sounds/nova"
 SOUND_SCRIPT="play-sound"
 
 # Map shortcut names to macOS sounds

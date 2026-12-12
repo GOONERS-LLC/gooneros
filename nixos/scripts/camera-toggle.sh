@@ -1,7 +1,7 @@
 #!/bin/bash
 # Camera Toggle
 # Disables/enables the camera system-wide by unloading/loading uvcvideo
-# Requires root via polkit rule (99-gooner-camera.rules)
+# Requires root via polkit rule (99-nova-camera.rules)
 # Bind to F8
 
 notify() { notify-send "Camera" "$1" 2>/dev/null || true; }

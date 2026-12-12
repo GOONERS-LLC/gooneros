@@ -2,13 +2,13 @@
 set -u
 
 CONFIG_DIR="$HOME/.config"
-GOONER_DIR="$CONFIG_DIR/novaos"
-GESTURES_JSON="$GOONER_DIR/gestures.json"
+NOVA_DIR="$CONFIG_DIR/novaos"
+GESTURES_JSON="$NOVA_DIR/gestures.json"
 LIBINPUT_CONF="$CONFIG_DIR/libinput-gestures.conf"
 AUTOSTART_DIR="$CONFIG_DIR/autostart"
 AUTOSTART_FILE="$AUTOSTART_DIR/novaos-gestures.desktop"
 
-mkdir -p "$GOONER_DIR" "$AUTOSTART_DIR"
+mkdir -p "$NOVA_DIR" "$AUTOSTART_DIR"
 
 write_defaults() {
   if [ ! -f "$GESTURES_JSON" ]; then

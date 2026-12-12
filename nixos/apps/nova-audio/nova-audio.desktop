@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Audio Centre
+GenericName=Sound
+Comment=Speakers, microphone, each app's volume and the start-up sound
+Exec=/opt/nova-audio/nova-audio
+Icon=multimedia-volume-control
+Terminal=false
+Categories=AudioVideo;Audio;Settings;
+Keywords=sound;audio;volume;speakers;headphones;microphone;mic;output;input;mixer;
+StartupNotify=true
+StartupWMClass=nova-audio

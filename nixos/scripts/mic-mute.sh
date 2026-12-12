@@ -1,6 +1,6 @@
 #!/bin/bash
 # Microphone mute for every microphone: the laptop's, a headset, a USB or Bluetooth mic, and the
-# soundboard's mix (gooner_mic). Apps can record from any of them, so all are muted together.
+# soundboard's mix (nova_mic). Apps can record from any of them, so all are muted together.
 #   mic-mute            toggle
 #   mic-mute on|off     mute or unmute all
 #   mic-mute get        prints on (muted) or off

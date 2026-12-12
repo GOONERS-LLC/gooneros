@@ -37,11 +37,11 @@
       };
 
       # The apps on their own, to build or try one without a whole system:
-      #   nix build .#goontation
+      #   nix build .#novatation
       packages.${system} =
         let unfreePkgs = import nixpkgs { inherit system; config.allowUnfree = true; };
         in {
-          goontation = unfreePkgs.callPackage ./pkgs/goontation.nix { };
+          novatation = unfreePkgs.callPackage ./pkgs/novatation.nix { };
           clipboard-history = unfreePkgs.callPackage ./pkgs/clipboard-history.nix { };
           claude-desktop = unfreePkgs.callPackage ./pkgs/claude-desktop.nix { };
           # Every app in the Setup list, built together: nix build .#all-apps

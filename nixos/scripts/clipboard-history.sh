@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Super+V: pick an earlier copied text and put it back on the clipboard.
-cache="$HOME/.cache/gooner_clipboard"
+cache="$HOME/.cache/nova_clipboard"
 if [ ! -s "$cache" ]; then
   notify-send "Clipboard" "History is empty"
   exit 0

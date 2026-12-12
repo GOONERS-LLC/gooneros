@@ -20,8 +20,8 @@ DISK=$(df -h / 2>/dev/null | awk 'NR==2 {print $5 " used of " $2}' || echo "Unkn
 UPTIME=$(uptime -p 2>/dev/null | sed 's/up //' || echo "Unknown")
 
 # Hardware detection extras
-KBD_TYPE=$(grep -o '"type":"[^"]*"' /etc/gooner/hardware.json 2>/dev/null | cut -d'"' -f4 || echo "none")
-CAMERA=$(grep -o '"present":[a-z]*' /etc/gooner/hardware.json 2>/dev/null | cut -d: -f2 || grep -q . /sys/class/video4linux/video* 2>/dev/null && echo "true" || echo "false")
+KBD_TYPE=$(grep -o '"type":"[^"]*"' /etc/novaos/hardware.json 2>/dev/null | cut -d'"' -f4 || echo "none")
+CAMERA=$(grep -o '"present":[a-z]*' /etc/novaos/hardware.json 2>/dev/null | cut -d: -f2 || grep -q . /sys/class/video4linux/video* 2>/dev/null && echo "true" || echo "false")
 TOUCHPAD=$(grep -i touchpad /proc/bus/input/devices 2>/dev/null | head -1 | wc -l || echo 0)
 CAM_STATE="Present"
 [ "$CAMERA" = "false" ] && CAM_STATE="Not detected"
